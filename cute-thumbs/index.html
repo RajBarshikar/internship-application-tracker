@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Cute thumbs</title>
+  <meta name="theme-color" content="#070712">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #070712; }
+    body {
+      color: #fde68a;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(131, 24, 67, 0.45), transparent 52%),
+        radial-gradient(ellipse at 15% 0%, rgba(30, 58, 138, 0.4), transparent 42%),
+        #070712;
+    }
+    .glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 55%, rgba(251, 113, 133, 0.38), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.6s;
+    }
+    body.together .glow { opacity: 1; animation: breathe 1s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity: 0.55; } }
+
+    .hud {
+      position: fixed;
+      inset: 0 0 auto 0;
+      padding: max(24px, env(safe-area-inset-top)) 20px 0;
+      text-align: center;
+      font-style: italic;
+      pointer-events: none;
+      text-shadow: 0 0 18px rgba(253, 230, 138, 0.45);
+    }
+    .hud p { margin: 0; }
+    .status { font-size: clamp(22px, 5.4vw, 28px); line-height: 1.25; color: rgba(253, 230, 138, 0.86); }
+    .timer {
+      margin-top: 8px;
+      font-size: clamp(68px, 19vw, 100px);
+      line-height: 1;
+      font-variant-numeric: lining-nums tabular-nums;
+      opacity: 0.4;
+      transition: opacity 0.4s;
+    }
+    body.together .timer { opacity: 1; }
+    .total { margin-top: 8px; font-size: 22px; color: rgba(253, 230, 138, 0.7); font-variant-numeric: lining-nums; }
+    .hint { margin-top: 10px; font-size: 18px; color: rgba(253, 230, 138, 0.55); }
+
+    .pad { position: fixed; inset: 0; touch-action: none; }
+    .dot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 96px;
+      height: 96px;
+      margin: -48px 0 0 -48px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s;
+      will-change: transform;
+    }
+    .dot.on { opacity: 1; }
+    .mine {
+      border: 3px solid #fb7185;
+      background: radial-gradient(circle, rgba(251, 113, 133, 0.45), rgba(159, 18, 57, 0.15));
+      box-shadow: 0 0 36px rgba(251, 113, 133, 0.6);
+    }
+    .theirs {
+      background: radial-gradient(circle at 40% 35%, #fffbeb, #fde68a 55%, #b45309);
+      box-shadow: 0 0 36px rgba(253, 230, 138, 0.55);
+    }
+    /* `scale` is separate from the inline `transform` that positions the dots. */
+    body.together .dot { animation: beat 1s ease-in-out infinite; }
+    @keyframes beat { 50% { scale: 1.18; } }
+
+    .join {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .join h1 {
+      margin: 0;
+      font-size: clamp(40px, 10vw, 56px);
+      font-style: italic;
+      font-weight: 500;
+      text-shadow: 0 0 18px rgba(253, 230, 138, 0.45);
+    }
+    .join p { margin: 0; max-width: 20em; font-size: 22px; line-height: 1.3; color: rgba(253, 230, 138, 0.82); }
+    .join input {
+      width: min(80vw, 300px);
+      padding: 14px 18px;
+      font: inherit;
+      font-size: 22px;
+      text-align: center;
+      color: #fde68a;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      border-radius: 999px;
+      outline: none;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .join input:focus { border-color: #fb7185; }
+    .join button {
+      padding: 14px 34px;
+      font: inherit;
+      font-size: 24px;
+      font-style: italic;
+      color: #fff7ed;
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      background: radial-gradient(circle at 40% 35%, #fb7185, #9f1239);
+      box-shadow: 0 0 30px rgba(251, 113, 133, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
+  <form id="join" class="join">
+    <h1>Cute thumbs 🫶</h1>
+    <p>Type the same secret word on both phones, then touch the screen anywhere. When your thumbs meet, you both feel a buzz and the clock starts.</p>
+    <input id="word" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="our secret word" aria-label="Secret word">
+    <button type="submit">Connect ❤️</button>
+  </form>
+
+  <div id="pad" class="pad" hidden>
+    <i id="mine" class="dot mine"></i>
+  </div>
+  <main id="hud" class="hud" hidden>
+    <p id="status" class="status">Connecting…</p>
+    <p id="timer" class="timer">0:00</p>
+    <p id="total" class="total">Total together 0:00</p>
+    <p id="hint" class="hint" hidden>This phone can't buzz (iPhone Safari), so you'll only see the glow.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js"></script>
+  <script>
+    // shortcut: free public broker, so anyone who guesses the secret word could watch the dots. Point this at a private broker to lock it down.
+    const BROKER = 'wss://broker.emqx.io:8084/mqtt';
+    const ROOT = 'cute-thumbs-7f3a';
+    const ASPECT = 0.5;     // phones are about half as wide as tall; keeps the meeting zone round
+    const ALIGN_IN = 0.06;  // thumbs closer than this (about 48px) meet
+    const ALIGN_OUT = 0.09; // once together, a small drift apart does not end it
+    const FRESH = 2000;     // ms without news from a phone before we call it gone
+    const BEAT = [80, 100, 60];
+
+    // Both phones turn the same two normalised points into the same answer.
+    function isAligned(a, b, wasTogether) {
+      return Math.hypot((a.x - b.x) * ASPECT, a.y - b.y) <= (wasTogether ? ALIGN_OUT : ALIGN_IN);
+    }
+    function fmt(ms) {
+      const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+      const p = (n) => String(n).padStart(2, '0');
+      return h ? h + ':' + p(m) + ':' + p(s % 60) : m + ':' + p(s % 60);
+    }
+    const clamp01 = (n) => Math.min(1, Math.max(0, n));
+    const clean = (s) => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+    console.assert(isAligned({ x: 0.5, y: 0.5 }, { x: 0.5, y: 0.55 }, false) === true);
+    console.assert(isAligned({ x: 0.1, y: 0.1 }, { x: 0.9, y: 0.9 }, false) === false);
+    console.assert(isAligned({ x: 0.5, y: 0.5 }, { x: 0.5, y: 0.57 }, false) === false);
+    console.assert(isAligned({ x: 0.5, y: 0.5 }, { x: 0.5, y: 0.57 }, true) === true);
+    console.assert(fmt(0) === '0:00' && fmt(65000) === '1:05' && fmt(3661000) === '1:01:01');
+    console.assert(clean('  My Love! #1/2 ') === 'my-love-1-2' && clean('+#/') === '');
+
+    const $ = (id) => document.getElementById(id);
+    const pad = $('pad'), mineEl = $('mine'), statusEl = $('status'), timerEl = $('timer'), totalEl = $('total');
+    const me = Math.random().toString(36).slice(2, 10);
+    const mine = { x: 0, y: 0, d: 0 };
+    const peers = new Map(); // id -> { x, y, d, seen, el, sx, sy, shown }
+    let room = '', client = null, together = 0, savedTotal = 0, beatTimer = 0, lastSent = 0;
+
+    function setText(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+    function send() {
+      if (!client || !client.connected) return;
+      lastSent = performance.now();
+      const msg = mine.d ? { d: 1, x: +mine.x.toFixed(3), y: +mine.y.toFixed(3) } : { d: 0 };
+      client.publish(ROOT + '/' + room + '/' + me, JSON.stringify(msg));
+    }
+
+    function onMessage(topic, payload) {
+      const id = topic.split('/').pop();
+      if (id === me) return;
+      let m;
+      try { m = JSON.parse(new TextDecoder().decode(payload)); } catch (err) { return; }
+      if (!m || typeof m !== 'object') return;
+      let p = peers.get(id);
+      if (!p) {
+        const el = document.createElement('i');
+        el.className = 'dot theirs';
+        pad.appendChild(el);
+        p = { x: 0.5, y: 0.5, d: 0, seen: 0, el: el, sx: 0, sy: 0, shown: false };
+        peers.set(id, p);
+      }
+      p.d = m.d === 1 && Number.isFinite(m.x) && Number.isFinite(m.y) ? 1 : 0;
+      if (p.d) { p.x = clamp01(m.x); p.y = clamp01(m.y); }
+      p.seen = performance.now();
+    }
+
+    function beat() { if (navigator.vibrate) navigator.vibrate(BEAT); }
+    function bank() {
+      if (!together) return;
+      savedTotal += performance.now() - together;
+      together = 0;
+      clearInterval(beatTimer);
+      if (navigator.vibrate) navigator.vibrate(0);
+      localStorage.setItem('ct-total:' + room, String(Math.round(savedTotal)));
+    }
+
+    function frame() {
+      requestAnimationFrame(frame);
+      const now = performance.now(), w = pad.clientWidth, h = pad.clientHeight;
+      let here = false, theirTouch = false, near = false;
+      for (const [id, p] of peers) {
+        if (now - p.seen > FRESH) { p.el.remove(); peers.delete(id); continue; }
+        here = true;
+        if (p.d) {
+          theirTouch = true;
+          if (mine.d && isAligned(mine, p, !!together)) near = true;
+          if (p.shown) { p.sx += (p.x * w - p.sx) * 0.35; p.sy += (p.y * h - p.sy) * 0.35; }
+          else { p.sx = p.x * w; p.sy = p.y * h; }
+          p.el.style.transform = 'translate3d(' + p.sx + 'px,' + p.sy + 'px,0)';
+        }
+        p.shown = p.d === 1;
+        p.el.classList.toggle('on', p.shown);
+      }
+      if (near && !together) { together = now; beat(); beatTimer = setInterval(beat, 1000); }
+      else if (!near && together) bank();
+
+      const cur = together ? now - together : 0;
+      document.body.classList.toggle('together', !!together);
+      setText(timerEl, fmt(cur));
+      setText(totalEl, 'Total together ' + fmt(savedTotal + cur));
+      let status;
+      if (!client.connected) status = 'Connecting…';
+      else if (together) status = 'Together ❤️';
+      else if (!here) status = 'Waiting for your person to open this page…';
+      else if (!theirTouch) status = "They're here. Touch anywhere";
+      else if (!mine.d) status = 'They are touching. Touch too!';
+      else status = "Find each other's thumb";
+      setText(statusEl, status);
+    }
+
+    function start(r) {
+      if (!r) { $('word').focus(); return; }
+      room = r;
+      localStorage.setItem('ct-room', room);
+      savedTotal = Number(localStorage.getItem('ct-total:' + room)) || 0;
+      $('join').hidden = true;
+      $('hud').hidden = false;
+      if (!window.mqtt) { setText(statusEl, "Can't load the connection. Check your internet and reload."); return; }
+      pad.hidden = false;
+      $('hint').hidden = Boolean(navigator.vibrate);
+      client = mqtt.connect(BROKER, { clientId: 'ct-' + me, reconnectPeriod: 2000 });
+      client.on('connect', () => client.subscribe(ROOT + '/' + room + '/+'));
+      client.on('message', onMessage);
+      client.on('error', () => {}); // reconnects on its own; the status line shows "Connecting…"
+      setInterval(() => { if (mine.d || performance.now() - lastSent >= 1000) send(); }, 50);
+      requestAnimationFrame(frame);
+    }
+
+    function track(e) {
+      mine.x = clamp01(e.clientX / pad.clientWidth);
+      mine.y = clamp01(e.clientY / pad.clientHeight);
+      mineEl.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+    }
+    function lift(e) {
+      if (!e.isPrimary || !mine.d) return;
+      mine.d = 0;
+      mineEl.classList.remove('on');
+      send();
+    }
+    pad.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+      mine.d = 1;
+      track(e);
+      mineEl.classList.add('on');
+      send();
+    });
+    pad.addEventListener('pointermove', (e) => { if (e.isPrimary && mine.d) track(e); });
+    pad.addEventListener('pointerup', lift);
+    pad.addEventListener('pointercancel', lift);
+
+    $('word').value = localStorage.getItem('ct-room') || '';
+    $('join').addEventListener('submit', (e) => { e.preventDefault(); start(clean($('word').value)); });
+    window.addEventListener('pagehide', bank);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) bank(); });
+  </script>
+</body>
+</html>

@@ -59,7 +59,9 @@ const server = http.createServer(async (req, res) => {
     res.end('404 Not Found');
     return;
   }
-  const filePath = path.join(__dirname, safePath);
+  let filePath = path.join(__dirname, safePath);
+  // Folder routes (/getwellsoon, /cute-thumbs) serve their index.html, like Vercel does.
+  if (!path.extname(filePath)) filePath = path.join(filePath, 'index.html');
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {
